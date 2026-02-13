@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ميكس · الرتب والأحداث الـ50</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+        }
+
+        :root {
+            --bg-dark: #0c0b1a;
+            --bg-card: rgba(25, 20, 45, 0.9);
+            --accent-primary: #b48aff;
+            --accent-secondary: #ff9f8c;
+            --text-light: #f3e9ff;
+            --gold: #facc15;
+            --cell-size: 65px;
+            --grid-gap: 6px;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 30%, #26224a, #0e0c1a);
+            color: var(--text-light);
+            display: flex;
+ align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(8, 6, 20, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 60px;
+            border: 2px solid rgba(180, 140, 255, 0.3);
+            box-shadow: 0 30px 60px -15px black;
+            overflow: hidden;
+        }
+
+        /* شاشة الدخول */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+            padding: 40px;
+        }
+
+        .auth-logo {
+            font-size: 90px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #cfb3ff, #feb2b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+        }
+
+        .auth-card {
+            background: rgba(30, 20, 55, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid #7f6aae;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 24px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #9a81c4;
+            border-radius: 50px;
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 28px;
+            background: linear-gradient(145deg, #8a5cf6, #a67cff);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 10px 0 #543d82;
+            transform: translateY(-3px);
+            cursor: pointer;
+            transition: 0.1s;
+            margin-bottom: 15px;
+        }
+
+        .auth-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 5px 0 #543d82;
+        }
+
+        .auth-toggle {
+            color: #d2baff;
+            font-size: 22px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        /* شريط التنقل */
+        .navbar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 10px;
+            border-bottom: 2px solid #68559e;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            font-size: 24px;
+            padding: 10px 25px;
+            border-radius: 50px;
+            background: transparent;
+            color: #cfbef5;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .nav-item.active {
+            background: #59478a;
+            color: white;
+            box-shadow: 0 0 20px #b28aff;
+        }
+
+        /* الصفحات */
+        .page {
+            display: none;
+            padding: 30px;
+            animation: fade 0.3s;
+        }
+        .page.active-page { display: block; }
+        @keyframes fade { from { opacity: 0.2; } to { opacity: 1; } }
+
+        /* بطاقات الإحصائيات */
+        .stats-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(35, 25, 60, 0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 50px;
+            padding: 30px;
+            min-width: 200px;
+            text-align: center;
+            border: 2px solid #9d87cf;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        /* صفحة الأحداث اليومية (الآن 50 حدث) */
+        .daily-events {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .event-card {
+            background: linear-gradient(145deg, #332d55, #241f40);
+            border-radius: 50px;
+            padding: 25px;
+            border: 2px solid #b597ff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .event-card.completed {
+            opacity: 0.6;
+            filter: grayscale(0.5);
+            border-color: #5f5a7a;
+        }
+
+        .event-icon {
+            font-size: 50px;
+            text-align: center;
+        }
+
+        .event-title {
+            font-size: 26px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .event-desc {
+            font-size: 20px;
+            color: #cbbef0;
+        }
+
+        .event-reward {
+            font-size: 24px;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .event-progress {
+            height: 15px;
+            background: #1e1b30;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+
+        .event-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a78bfa, #f472b6);
+            width: 0%;
+        }
+
+        .event-claim {
+            background: #8a5cf6;
+            border: none;
+            font-size: 24px;
+            padding: 10px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #543d82;
+            transform: translateY(-2px);
+        }
+        .event-claim:active { transform: translateY(4px); box-shadow: 0 3px 0 #543d82; }
+
+        /* صفحة الرتب */
+        .ranks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .rank-card {
+            background: rgba(40, 30, 65, 0.9);
+            border-radius: 50px;
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #b28aff;
+            transition: 0.2s;
+        }
+
+        .rank-card.locked {
+            opacity: 0.5;
+            filter: grayscale(0.7);
+        }
+
+        .rank-icon {
+            font-size: 70px;
+        }
+
+        .rank-name {
+            font-size: 32px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .rank-xp {
+            font-size: 24px;
+            color: #facc15;
+        }
+
+        .rank-req {
+            font-size: 20px;
+            color: #b5a5d6;
+        }
+
+        /* المتجر */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .shop-item {
+            background: rgba(35, 25, 60, 0.9);
+            border-radius: 50px;
+            padding: 30px;
+            border: 2px solid #a38ed8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .shop-item-icon {
+            font-size: 70px;
+        }
+
+        .shop-item-name {
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .shop-item-desc {
+            font-size: 22px;
+            color: #cebef0;
+            text-align: center;
+        }
+
+        .shop-item-price {
+            font-size: 36px;
+            color: var(--gold);
+        }
+
+        .shop-btn {
+            background: #8b5cf6;
+            border: none;
+            font-size: 28px;
+            padding: 15px 40px;
+            border-radius: 60px;
+            color: white;
+            box-shadow: 0 8px 0 #543c84;
+            transform: translateY(-2px);
+            cursor: pointer;
+            width: 100%;
+        }
+        .shop-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #543c84; }
+
+        /* اللعبة */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(30, 20, 55, 0.8);
+            border-radius: 80px;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(8, var(--cell-size));
+            grid-template-rows: repeat(8, var(--cell-size));
+            gap: var(--grid-gap);
+            justify-content: center;
+            direction: ltr;
+        }
+
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            background: #2b2647;
+            border-radius: 35% 20% 35% 20%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            box-shadow: 0 12px 0 #17142b;
+            transform: translateY(-4px);
+            transition: all 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            cursor: pointer;
+            will-change: transform;
+        }
+        .cell:active { transform: scale(0.9) translateY(2px); box-shadow: 0 5px 0 #17142b; }
+        .selected { outline: 5px solid #ffd966; outline-offset: 5px; transform: scale(1.1) translateY(-7px) !important; }
+
+        .explode {
+            animation: pop 0.35s forwards;
+        }
+        @keyframes pop {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            40% { transform: scale(1.9) rotate(10deg); opacity: 0.8; }
+            100% { transform: scale(0) rotate(30deg); opacity: 0; }
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: #322d4a;
+            border-radius: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a78bfa, #f472b6);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .xp-bar {
+            height: 15px;
+            background: #2b2642;
+            border-radius: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd966, #fbbf24);
+            width: 0%;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #332d55;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 24px;
+        }
+
+        .boosters-panel {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .booster {
+            background: #352f52;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #9f8ad0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .booster:hover { background: #4a4170; }
+        .booster.disabled { opacity: 0.4; pointer-events: none; }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 45px;
+            z-index: 10000;
+            animation: floatParticle 1s forwards;
+        }
+        @keyframes floatParticle {
+            0% { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+        }
+
+        .logout-btn {
+            background: #3a3355;
+            border: none;
+            color: #ffc6c6;
+            font-size: 24px;
+            padding: 10px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- شاشة تسجيل الدخول -->
+        <div id="authScreen" class="auth-screen">
+            <div class="auth-logo">ميكس</div>
+            <div class="auth-card">
+                <input type="text" id="authUsername" class="auth-input" placeholder="اسم المستخدم">
+                <button id="authLoginBtn" class="auth-btn">تسجيل الدخول</button>
+                <button id="authRegisterBtn" class="auth-btn" style="background:#6d5b98;">إنشاء حساب جديد</button>
+                <div id="authMessage" style="color: #ffb3b3; font-size: 22px; text-align: center;"></div>
+            </div>
+        </div>
+
+        <!-- التطبيق الرئيسي -->
+        <div id="mainApp" style="display: none;">
+            <div class="navbar">
+                <button class="nav-item active" data-page="home">🏠 الرئيسية</button>
+                <button class="nav-item" data-page="game">🎮 اللعب</button>
+                <button class="nav-item" data-page="shop">🛒 المتجر</button>
+                <button class="nav-item" data-page="events">📅 الأحداث</button>
+                <button class="nav-item" data-page="ranks">🏅 الرتب</button>
+                <button class="nav-item" data-page="profile">👤 حسابي</button>
+                <button class="nav-item" data-page="leaderboard">🏆 المتصدرون</button>
+            </div>
+
+            <!-- الصفحات -->
+            <div class="page active-page" id="page-home">
+                <div class="stats-grid">
+                    <div class="stat-card"><div>💰 العملات</div><div class="stat-value" id="homeCoins">0</div></div>
+                    <div class="stat-card"><div>⭐ أعلى نتيجة</div><div class="stat-value" id="homeHighScore">0</div></div>
+                    <div class="stat-card"><div>🏅 الرتبة</div><div class="stat-value" id="homeRank">🔰 مبتدئ</div></div>
+                </div>
+                <div style="text-align: center;"><button class="shop-btn" onclick="window.navToGame()">ابدأ اللعب</button></div>
+            </div>
+
+            <div class="page" id="page-game">
+                <div class="game-header">
+                    <span>👤 <span id="gameUsername">...</span></span>
+                    <span>💰 <span id="gameCoins">0</span></span>
+                    <span class="rank-badge" id="gameRank">🔰 مبتدئ</span>
+                </div>
+                <div class="boosters-panel" id="boostersPanel"></div>
+                <div class="game-grid" id="gameGrid"></div>
+                <div class="progress-bar"><div class="progress-fill" id="gameProgress" style="width:0%"></div></div>
+                <div style="display: flex; justify-content: space-between; font-size: 26px;">
+                    <span>🎯 الهدف: <span id="gameTarget">120</span></span>
+                    <span>💎 نقاط: <span id="gameScore">0</span></span>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div>⭐ المستوى <span id="gameLevelNum">1</span> | XP: <span id="gameXP">0</span></div>
+                    <div class="xp-bar"><div class="xp-fill" id="gameXpBar" style="width:0%"></div></div>
+                </div>
+            </div>
+
+            <div class="page" id="page-shop">
+                <div style="text-align: left; font-size: 32px; margin-bottom: 20px;">💰 <span id="shopCoins">0</span></div>
+                <div class="shop-grid" id="shopItems"></div>
+            </div>
+
+            <div class="page" id="page-events">
+                <h2 style="font-size: 48px; text-align: center; margin-bottom: 30px;">📅 الأحداث اليومية (50)</h2>
+                <div class="daily-events" id="dailyEvents"></div>
+            </div>
+
+            <div class="page" id="page-ranks">
+                <h2 style="font-size: 48px; text-align: center; margin-bottom: 30px;">🏅 الرتب وشروطها</h2>
+                <div class="ranks-grid" id="ranksGrid"></div>
+            </div>
+
+            <div class="page" id="page-profile">
+                <div style="background: rgba(30,20,55,0.9); border-radius: 60px; padding: 40px;">
+                    <div style="font-size: 48px; margin-bottom: 20px;" id="profileUsername">...</div>
+                    <div class="rank-badge" id="profileRank">🔰 مبتدئ</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">المستوى <span id="profileLevel">1</span></div>
+                        <div class="stat-card">النقاط <span id="profileScore">0</span></div>
+                        <div class="stat-card">العملات <span id="profileCoins">0</span></div>
+                    </div>
+                    <div>⭐ XP: <span id="profileXP">0</span></div>
+                    <div class="xp-bar"><div class="xp-fill" id="profileXpBar" style="width:0%"></div></div>
+                    <div><h2 style="font-size: 36px;">🎒 المساعدات</h2><div id="profileBoosters" style="font-size: 28px;"></div></div>
+                    <div><h2 style="font-size: 36px;">🏅 الألقاب النادرة</h2><div id="profileTitles" style="font-size: 28px; display: flex; flex-wrap: wrap; gap: 10px;"></div></div>
+                    <button class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <div class="page" id="page-leaderboard">
+                <h2 style="font-size: 48px; text-align: center;">🏆 قادة المجد</h2>
+                <ul id="leaderboardList" style="list-style: none; margin-top: 30px;"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --------------------------------------------------------------
+            // الإعدادات الثابتة
+            // --------------------------------------------------------------
+            const SYMBOLS = ['💎','🔮','🪄','✨','🌟','💫'];
+            const GRID_SIZE = 8;
+            const POINTS_PER_MATCH = 15;
+            const COINS_PER_MATCH = 2;
+            const XP_PER_MATCH = 5;
+
+            // الرتب (7 رتب)
+            const RANKS = [
+                { name: 'مبتدئ', minXP: 0, icon: '🔰' },
+                { name: 'برونزي', minXP: 500, icon: '🥉' },
+                { name: 'فضي', minXP: 1500, icon: '🥈' },
+                { name: 'ذهبي', minXP: 3000, icon: '🥇' },
+                { name: 'بلاتيني', minXP: 6000, icon: '💎' },
+                { name: 'ألماسي', minXP: 10000, icon: '🔷' },
+                { name: 'خالد', minXP: 20000, icon: '👑' },
+            ];
+
+            // الألقاب النادرة
+            const TITLES = [
+                { id: 'novice', name: 'المبتدئ', condition: (acc) => acc.xp >= 0, icon: '🌱' },
+                { id: 'combo3', name: 'صانع الكومبو', condition: (acc) => acc.maxCombo >= 3, icon: '⚡' },
+                { id: 'combo5', name: 'سيد الكومبو', condition: (acc) => acc.maxCombo >= 5, icon: '💥' },
+                { id: 'rich', name: 'الثري', condition: (acc) => acc.coins >= 1000, icon: '💰' },
+                { id: 'legend', name: 'أسطوري', condition: (acc) => acc.highScore >= 5000, icon: '🏆' },
+                { id: 'collector', name: 'جامع النجوم', condition: (acc) => (acc.collectedStars || 0) >= 100, icon: '🌟' },
+                { id: 'golden', name: 'الذهبي', condition: (acc) => getRank(acc.xp).name === 'ذهبي', icon: '🥇' },
+                { id: 'diamond', name: 'الألماسي', condition: (acc) => getRank(acc.xp).name === 'ألماسي', icon: '🔷' },
+            ];
+
+            // المساعدات
+            const BOOSTERS = [
+                { id: 'shuffle', name: '🔀 خلط', desc: 'إعادة ترتيب اللوح', price: 100, emoji: '🔀', type: 'common' },
+                { id: 'color', name: '🌈 إزالة لون', desc: 'يزيل لوناً عشوائياً', price: 250, emoji: '🌈', type: 'rare' },
+                { id: 'double', name: '✨ مضاعف', desc: 'ضعف النقاط 30 ثانية', price: 500, emoji: '✨', type: 'epic' },
+                { id: 'extra', name: '💫 نقاط+', desc: 'أضف 100 نقطة فوراً', price: 150, emoji: '💫', type: 'common' },
+                { id: 'swap', name: '🔄 تبديل', desc: 'تبديل عشوائي بين خليتين', price: 200, emoji: '🔄', type: 'rare' },
+                { id: 'freeze', name: '❄️ تجميد', desc: 'يمنع ظهور لون معين 10 ثوان', price: 300, emoji: '❄️', type: 'epic' }
+            ];
+
+            // توليد 50 حدثاً يومياً (سنستخدم أنواعاً متكررة)
+            function generateDailyEvents() {
+                const types = ['points', 'use_shuffle', 'color_removed', 'combo', 'collect_star'];
+                const titles = [
+                    'جامع النقاط', 'سيد التباديل', 'متذوق الألوان', 'الكومبو الكبير', 'ثرثار النجوم',
+                    'هاوي الكريستال', 'مدمر الرموز', 'المثابر', 'السريع', 'الجامع', 'اللامع', 'النشيط',
+                    'المغامر', 'الباحث', 'المبدع', 'الماكر', 'الحكيم', 'الشجاع', 'الذكي', 'العبقري'
+                ];
+                const events = [];
+                for (let i = 1; i <= 50; i++) {
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    let target, desc;
+                    switch(type) {
+                        case 'points': target = 300 + Math.floor(Math.random()*700); desc = `اجمع ${target} نقطة`; break;
+                        case 'use_shuffle': target = 2 + Math.floor(Math.random()*5); desc = `استخدم ${target} خلطات`; break;
+                        case 'color_removed': target = 20 + Math.floor(Math.random()*80); desc = `أزل ${target} لوناً`; break;
+                        case 'combo': target = 3 + Math.floor(Math.random()*5); desc = `احصل على كومبو x${target}`; break;
+                        case 'collect_star': target = 10 + Math.floor(Math.random()*40); desc = `اجمع ${target} نجمة`; break;
+                    }
+                    const reward = 100 + Math.floor(Math.random()*200);
+                    events.push({
+                        id: `daily${i}`,
+                        title: titles[Math.floor(Math.random() * titles.length)] + ` #${i}`,
+                        desc: desc,
+                        reward: reward,
+                        type: type,
+                        target: target
+                    });
+                }
+                return events;
+            }
+
+            const DAILY_EVENTS = generateDailyEvents();
+
+            // دالة لحساب الرتبة بناءً على XP
+            function getRank(xp) {
+                for (let i = RANKS.length - 1; i >= 0; i--) {
+                    if (xp >= RANKS[i].minXP) return RANKS[i];
+                }
+                return RANKS[0];
+            }
+
+            // دالة لحساب مستوى لا نهائي (كل 500 XP مستوى)
+            function getLevel(xp) {
+                return Math.floor(xp / 500) + 1;
+            }
+
+            function getLevelProgress(xp) {
+                return (xp % 500) / 500;
+            }
+
+            // --------------------------------------------------------------
+            // إدارة الحسابات
+            // --------------------------------------------------------------
+            let accounts = [];
+            let currentUser = null;
+
+            function loadAccounts() {
+                try { accounts = JSON.parse(localStorage.getItem('mixProAccounts')) || []; } 
+                catch { accounts = []; }
+            }
+            function saveAccounts() { localStorage.setItem('mixProAccounts', JSON.stringify(accounts)); }
+
+            function findAccount(username) { return accounts.find(a => a.username === username); }
+
+            function register(username) {
+                if (!username.trim()) return { error: 'الرجاء إدخال اسم' };
+                if (findAccount(username)) return { error: 'الحساب موجود مسبقاً' };
+                const newAcc = {
+                    username,
+                    xp: 0,
+                    score: 0,
+                    highScore: 0,
+                    coins: 500,
+                    boosters: { shuffle: 2, color: 1, double: 0, extra: 1, swap: 0, freeze: 0 },
+                    dailyProgress: DAILY_EVENTS.map(e => ({ id: e.id, progress: 0, claimed: false })),
+                    maxCombo: 0,
+                    collectedStars: 0,
+                    colorsRemoved: 0,
+                };
+                accounts.push(newAcc);
+                saveAccounts();
+                return { success: true, account: newAcc };
+            }
+
+            function login(username) {
+                const acc = findAccount(username);
+                if (!acc) return { error: 'الحساب غير موجود' };
+                return { success: true, account: acc };
+            }
+
+            function getCurrentAccount() { return currentUser ? findAccount(currentUser) : null; }
+
+            function updateAccount(acc) {
+                const idx = accounts.findIndex(a => a.username === acc.username);
+                if (idx !== -1) accounts[idx] = acc;
+                saveAccounts();
+            }
+
+            // --------------------------------------------------------------
+            // المتغيرات العامة للعبة
+            // --------------------------------------------------------------
+            let squares = [];
+            let isGameActive = false;
+            let isAnimating = false;
+            let firstSelectedCell = null;
+            let combo = 1;
+            let doubleActive = false;
+            let frozenColor = null;
+            let freezeEndTime = 0;
+
+            // عناصر DOM
+            const authScreen = document.getElementById('authScreen');
+            const mainApp = document.getElementById('mainApp');
+            const authUsername = document.getElementById('authUsername');
+            const authLoginBtn = document.getElementById('authLoginBtn');
+            const authRegisterBtn = document.getElementById('authRegisterBtn');
+            const authMessage = document.getElementById('authMessage');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            window.navToGame = function() {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="game"]').classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+                document.getElementById('page-game').classList.add('active-page');
+                startGame();
+            };
+
+            // تحديث الواجهة
+            function refreshUI() {
+                const acc = getCurrentAccount();
+                if (!acc) return;
+
+                const rank = getRank(acc.xp);
+                const level = getLevel(acc.xp);
+                const levelProgress = getLevelProgress(acc.xp);
+
+                document.getElementById('homeCoins').innerText = acc.coins;
+                document.getElementById('homeHighScore').innerText = acc.highScore;
+                document.getElementById('homeRank').innerHTML = `${rank.icon} ${rank.name}`;
+
+                document.getElementById('gameUsername').innerText = acc.username;
+                document.getElementById('gameCoins').innerText = acc.coins;
+                document.getElementById('gameRank').innerHTML = `${rank.icon} ${rank.name}`;
+                document.getElementById('gameScore').innerText = acc.score;
+                const target = 100 + level * 50;
+                document.getElementById('gameTarget').innerText = target;
+                document.getElementById('gameProgress').style.width = Math.min(100, (acc.score / target) * 100) + '%';
+                document.getElementById('gameLevelNum').innerText = level;
+                document.getElementById('gameXP').innerText = acc.xp;
+                document.getElementById('gameXpBar').style.width = (levelProgress * 100) + '%';
+
+                document.getElementById('shopCoins').innerText = acc.coins;
+
+                document.getElementById('profileUsername').innerText = acc.username;
+                document.getElementById('profileRank').innerHTML = `${rank.icon} ${rank.name}`;
+                document.getElementById('profileLevel').innerText = level;
+                document.getElementById('profileScore').innerText = acc.score;
+                document.getElementById('profileCoins').innerText = acc.coins;
+                document.getElementById('profileXP').innerText = acc.xp;
+                document.getElementById('profileXpBar').style.width = (levelProgress * 100) + '%';
+
+                let boostersHtml = '';
+                for (let [id, qty] of Object.entries(acc.boosters)) {
+                    const b = BOOSTERS.find(b => b.id === id);
+                    if (b && qty > 0) boostersHtml += `<div>${b.emoji} ${b.name}: ${qty}</div>`;
+                }
+                document.getElementById('profileBoosters').innerHTML = boostersHtml || 'لا يوجد';
+
+                let titlesHtml = '';
+                TITLES.forEach(t => {
+                    if (t.condition(acc)) {
+                        titlesHtml += `<div style="background:#4a4170; border-radius:40px; padding:8px 20px;">${t.icon} ${t.name}</div>`;
+                    }
+                });
+                document.getElementById('profileTitles').innerHTML = titlesHtml || 'لا توجد ألقاب بعد';
+
+                const sorted = [...accounts].sort((a,b) => b.xp - a.xp);
+                document.getElementById('leaderboardList').innerHTML = sorted.slice(0,10).map((a,i) => {
+                    const r = getRank(a.xp);
+                    return `<li style="background:rgba(255,255,255,0.05); border-radius:60px; padding:15px 25px; margin:10px; display:flex; justify-content:space-between; font-size:26px;">
+                        <span>${i+1}. ${a.username} ${r.icon}</span> <span>${a.xp} XP</span>
+                    </li>`;
+                }).join('') || '<li>لا يوجد لاعبين</li>';
+
+                renderBoostersPanel(acc);
+                renderDailyEvents(acc);
+                renderRanksPage(acc); // عرض الرتب مع حالة القفل/الفتح
+            }
+
+            function renderBoostersPanel(acc) {
+                const panel = document.getElementById('boostersPanel');
+                panel.innerHTML = '';
+                BOOSTERS.forEach(b => {
+                    const qty = acc.boosters[b.id] || 0;
+                    const btn = document.createElement('div');
+                    btn.className = `booster ${qty === 0 ? 'disabled' : ''}`;
+                    btn.innerHTML = `${b.emoji} ${b.name} (${qty})`;
+                    btn.onclick = () => useBooster(b.id);
+                    panel.appendChild(btn);
+                });
+            }
+
+            function useBooster(boosterId) {
+                const acc = getCurrentAccount();
+                if (!acc || acc.boosters[boosterId] <= 0) return;
+
+                if (boosterId === 'shuffle') {
+                    shuffleBoard();
+                    acc.boosters[boosterId]--;
+                } else if (boosterId === 'color') {
+                    const nonEmpty = squares.filter(c => c.textContent).map(c => c.textContent);
+                    if (nonEmpty.length === 0) return;
+                    const randomColor = nonEmpty[Math.floor(Math.random() * nonEmpty.length)];
+                    squares.forEach(c => {
+                        if (c.textContent === randomColor) {
+                            c.classList.add('explode');
+                            setTimeout(() => { c.classList.remove('explode'); c.textContent = ''; }, 350);
+                            acc.colorsRemoved = (acc.colorsRemoved || 0) + 1;
+                        }
+                    });
+                    acc.boosters[boosterId]--;
+                    setTimeout(() => applyGravityAndRefill(1), 400);
+                } else if (boosterId === 'double') {
+                    doubleActive = true;
+                    setTimeout(() => { doubleActive = false; }, 30000);
+                    acc.boosters[boosterId]--;
+                } else if (boosterId === 'extra') {
+                    acc.score += 100;
+                    acc.coins += 10;
+                    acc.boosters[boosterId]--;
+                } else if (boosterId === 'swap') {
+                    const indices = squares.map((_, i) => i).filter(i => squares[i].textContent);
+                    if (indices.length < 2) return;
+                    const i1 = indices[Math.floor(Math.random() * indices.length)];
+                    let i2 = i1;
+                    while (i2 === i1) i2 = indices[Math.floor(Math.random() * indices.length)];
+                    const temp = squares[i1].textContent;
+                    squares[i1].textContent = squares[i2].textContent;
+                    squares[i2].textContent = temp;
+                    acc.boosters[boosterId]--;
+                    if (!handleMatchesAndDrop()) { /* لا شيء */ }
+                } else if (boosterId === 'freeze') {
+                    const colors = [...new Set(squares.map(c => c.textContent).filter(Boolean))];
+                    if (colors.length === 0) return;
+                    frozenColor = colors[Math.floor(Math.random() * colors.length)];
+                    freezeEndTime = Date.now() + 10000;
+                    setTimeout(() => { frozenColor = null; }, 10000);
+                    acc.boosters[boosterId]--;
+                }
+
+                updateAccount(acc);
+                refreshUI();
+            }
+
+            // رسم الأحداث اليومية (50)
+            function renderDailyEvents(acc) {
+                const container = document.getElementById('dailyEvents');
+                container.innerHTML = '';
+                DAILY_EVENTS.forEach(ev => {
+                    const prog = acc.dailyProgress.find(p => p.id === ev.id) || { progress: 0, claimed: false };
+                    const percent = Math.min(100, (prog.progress / ev.target) * 100);
+                    const card = document.createElement('div');
+                    card.className = `event-card ${prog.claimed ? 'completed' : ''}`;
+                    card.innerHTML = `
+                        <div class="event-icon">${ev.type === 'points' ? '💰' : ev.type === 'use_shuffle' ? '🔄' : ev.type === 'color_removed' ? '🌈' : ev.type === 'combo' ? '⚡' : '🌟'}</div>
+                        <div class="event-title">${ev.title}</div>
+                        <div class="event-desc">${ev.desc}</div>
+                        <div class="event-reward">🏆 ${ev.reward} عملة</div>
+                        <div class="event-progress"><div class="event-progress-fill" style="width:${percent}%"></div></div>
+                        ${!prog.claimed && prog.progress >= ev.target ? 
+                            '<button class="event-claim" data-id="'+ev.id+'">استلام</button>' : 
+                            '<button class="event-claim" disabled style="opacity:0.5;">'+(prog.claimed?'تم الاستلام':'غير مكتمل')+'</button>'}
+                    `;
+                    container.appendChild(card);
+                });
+
+                document.querySelectorAll('.event-claim[data-id]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.dataset.id;
+                        const acc = getCurrentAccount();
+                        const prog = acc.dailyProgress.find(p => p.id === id);
+                        const event = DAILY_EVENTS.find(ev => ev.id === id);
+                        if (prog && !prog.claimed && prog.progress >= event.target) {
+                            prog.claimed = true;
+                            acc.coins += event.reward;
+                            updateAccount(acc);
+                            refreshUI();
+                            renderDailyEvents(acc);
+                        }
+                    });
+                });
+            }
+
+            // رسم صفحة الرتب
+            function renderRanksPage(acc) {
+                const container = document.getElementById('ranksGrid');
+                if (!container) return;
+                container.innerHTML = '';
+                RANKS.forEach(rank => {
+                    const isUnlocked = acc.xp >= rank.minXP;
+                    const nextRankXP = rank.minXP;
+                    const card = document.createElement('div');
+                    card.className = `rank-card ${isUnlocked ? '' : 'locked'}`;
+                    card.innerHTML = `
+                        <div class="rank-icon">${rank.icon}</div>
+                        <div class="rank-name">${rank.name}</div>
+                        <div class="rank-xp">${rank.minXP} XP</div>
+                        <div class="rank-req">${isUnlocked ? '✅ مفتوح' : `يحتاج ${rank.minXP} XP`}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            // تحديث تقدم الأحداث
+            function updateDailyProgress(type, amount = 1) {
+                const acc = getCurrentAccount();
+                if (!acc) return;
+                acc.dailyProgress.forEach(p => {
+                    const ev = DAILY_EVENTS.find(e => e.id === p.id);
+                    if (!p.claimed && ev.type === type) {
+                        p.progress += amount;
+                    }
+                });
+                updateAccount(acc);
+            }
+
+            // --------------------------------------------------------------
+            // دوال اللعبة الأساسية
+            // --------------------------------------------------------------
+            function getRandomSymbol() {
+                let sym;
+                do { sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; } 
+                while (sym === frozenColor);
+                return sym;
+            }
+
+            function createBoard() {
+                document.getElementById('gameGrid').innerHTML = '';
+                squares = [];
+                for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.index = i;
+                    document.getElementById('gameGrid').appendChild(cell);
+                    squares.push(cell);
+                }
+                fillRandomNoMatches();
+            }
+
+            function fillRandomNoMatches() {
+                squares.forEach(c => c.textContent = getRandomSymbol());
+                let attempts = 500;
+                while (hasAnyMatches() && attempts-- > 0) {
+                    for (let i = 0; i < squares.length; i++) {
+                        if (isPartOfMatch(i)) squares[i].textContent = getRandomSymbol();
+                    }
+                }
+            }
+
+            function isPartOfMatch(idx) {
+                const row = Math.floor(idx / GRID_SIZE);
+                const col = idx % GRID_SIZE;
+                const sym = squares[idx].textContent;
+                if (!sym) return false;
+                if (col <= GRID_SIZE-3 && squares[idx+1].textContent === sym && squares[idx+2].textContent === sym) return true;
+                if (col >= 2 && squares[idx-1].textContent === sym && squares[idx-2].textContent === sym) return true;
+                if (col > 0 && col < GRID_SIZE-1 && squares[idx-1].textContent === sym && squares[idx+1].textContent === sym) return true;
+                if (row <= GRID_SIZE-3 && squares[idx+GRID_SIZE].textContent === sym && squares[idx+2*GRID_SIZE].textContent === sym) return true;
+                if (row >= 2 && squares[idx-GRID_SIZE].textContent === sym && squares[idx-2*GRID_SIZE].textContent === sym) return true;
+                if (row > 0 && row < GRID_SIZE-1 && squares[idx-GRID_SIZE].textContent === sym && squares[idx+GRID_SIZE].textContent === sym) return true;
+                return false;
+            }
+
+            function hasAnyMatches() {
+                for (let i = 0; i < squares.length; i++) {
+                    const sym = squares[i].textContent;
+                    if (!sym) continue;
+                    if (i % GRID_SIZE <= GRID_SIZE-3 && squares[i+1].textContent === sym && squares[i+2].textContent === sym) return true;
+                    if (Math.floor(i / GRID_SIZE) <= GRID_SIZE-3 && squares[i+GRID_SIZE].textContent === sym && squares[i+2*GRID_SIZE].textContent === sym) return true;
+                }
+                return false;
+            }
+
+            function findAllMatches() {
+                const matches = new Set();
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    for (let c = 0; c <= GRID_SIZE-3; c++) {
+                        const idx = r * GRID_SIZE + c;
+                        const sym = squares[idx].textContent;
+                        if (!sym) continue;
+                        if (squares[idx+1].textContent === sym && squares[idx+2].textContent === sym) {
+                            matches.add(idx); matches.add(idx+1); matches.add(idx+2);
+                        }
+                    }
+                }
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    for (let r = 0; r <= GRID_SIZE-3; r++) {
+                        const idx = r * GRID_SIZE + c;
+                        const sym = squares[idx].textContent;
+                        if (!sym) continue;
+                        if (squares[idx+GRID_SIZE].textContent === sym && squares[idx+2*GRID_SIZE].textContent === sym) {
+                            matches.add(idx); matches.add(idx+GRID_SIZE); matches.add(idx+2*GRID_SIZE);
+                        }
+                    }
+                }
+                return matches;
+            }
+
+            function spawnParticles(cell, symbol) {
+                const rect = cell.getBoundingClientRect();
+                const x = rect.left + rect.width/2;
+                const y = rect.top + rect.height/2;
+                for (let i = 0; i < 6; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'particle';
+                    p.textContent = symbol;
+                    p.style.left = x + 'px';
+                    p.style.top = y + 'px';
+                    p.style.setProperty('--dx', (Math.random()*200-100) + 'px');
+                    p.style.setProperty('--dy', (Math.random()*200-100) + 'px');
+                    document.body.appendChild(p);
+                    setTimeout(() => p.remove(), 1000);
+                }
+            }
+
+            function handleMatchesAndDrop(comboVal = 1) {
+                const matches = findAllMatches();
+                if (matches.size === 0) return false;
+
+                const acc = getCurrentAccount();
+                if (!acc) return false;
+
+                matches.forEach(idx => spawnParticles(squares[idx], squares[idx].textContent));
+
+                let points = matches.size * POINTS_PER_MATCH * comboVal;
+                if (doubleActive) points *= 2;
+                acc.score += points;
+                acc.coins += matches.size * COINS_PER_MATCH;
+                acc.xp += matches.size * XP_PER_MATCH * comboVal;
+                if (acc.score > acc.highScore) acc.highScore = acc.score;
+
+                // تحديث الأحداث
+                updateDailyProgress('points', points);
+                matches.forEach(idx => {
+                    if (squares[idx].textContent === '🌟') {
+                        acc.collectedStars = (acc.collectedStars || 0) + 1;
+                        updateDailyProgress('collect_star', 1);
+                    }
+                });
+
+                if (comboVal > acc.maxCombo) acc.maxCombo = comboVal;
+                updateDailyProgress('combo', comboVal);
+
+                refreshUI();
+
+                matches.forEach(idx => {
+                    const cell = squares[idx];
+                    cell.classList.add('explode');
+                    setTimeout(() => {
+                        cell.classList.remove('explode');
+                        cell.textContent = '';
+                    }, 350);
+                });
+
+                setTimeout(() => applyGravityAndRefill(comboVal + 1), 360);
+                return true;
+            }
+
+            function applyGravityAndRefill(comboVal = 1) {
+                for (let col = 0; col < GRID_SIZE; col++) {
+                    let columnSymbols = [];
+                    for (let row = GRID_SIZE-1; row >= 0; row--) {
+                        const idx = row * GRID_SIZE + col;
+                        const sym = squares[idx].textContent;
+                        if (sym) columnSymbols.push(sym);
+                    }
+                    while (columnSymbols.length < GRID_SIZE) {
+                        columnSymbols.push(getRandomSymbol());
+                    }
+                    for (let row = GRID_SIZE-1; row >= 0; row--) {
+                        const idx = row * GRID_SIZE + col;
+                        squares[idx].textContent = columnSymbols[GRID_SIZE-1 - row];
+                    }
+                }
+
+                if (hasAnyMatches()) {
+                    if (comboVal > 10) comboVal = 10;
+                    handleMatchesAndDrop(comboVal);
+                } else {
+                    isAnimating = false;
+                    const acc = getCurrentAccount();
+                    if (acc) {
+                        updateAccount(acc);
+                        refreshUI();
+                    }
+                }
+            }
+
+            function swapSymbols(a, b) {
+                const temp = a.textContent;
+                a.textContent = b.textContent;
+                b.textContent = temp;
+            }
+
+            function onCellClick(cell) {
+                if (!isGameActive || isAnimating) return;
+                if (!firstSelectedCell) {
+                    firstSelectedCell = cell;
+                    cell.classList.add('selected');
+                    return;
+                }
+                if (firstSelectedCell === cell) {
+                    firstSelectedCell.classList.remove('selected');
+                    firstSelectedCell = null;
+                    return;
+                }
+                const idx1 = parseInt(firstSelectedCell.dataset.index);
+                const idx2 = parseInt(cell.dataset.index);
+                const diff = Math.abs(idx1 - idx2);
+                const row1 = Math.floor(idx1 / GRID_SIZE);
+                const row2 = Math.floor(idx2 / GRID_SIZE);
+                const adjacent = (diff === 1 && row1 === row2) || diff === GRID_SIZE;
+
+                if (!adjacent) {
+                    firstSelectedCell.classList.remove('selected');
+                    firstSelectedCell = cell;
+                    cell.classList.add('selected');
+                    return;
+                }
+
+                firstSelectedCell.classList.remove('selected');
+                const cellA = firstSelectedCell;
+                const cellB = cell;
+                firstSelectedCell = null;
+                isAnimating = true;
+
+                swapSymbols(cellA, cellB);
+
+                setTimeout(() => {
+                    if (!handleMatchesAndDrop()) {
+                        swapSymbols(cellA, cellB);
+                        isAnimating = false;
+                    }
+                }, 20);
+            }
+
+            function shuffleBoard() {
+                if (!isGameActive || isAnimating) return;
+                isAnimating = true;
+                squares.forEach(c => c.textContent = getRandomSymbol());
+                let attempts = 400;
+                while (hasAnyMatches() && attempts-- > 0) {
+                    for (let i = 0; i < squares.length; i++) {
+                        if (isPartOfMatch(i)) squares[i].textContent = getRandomSymbol();
+                    }
+                }
+                if (firstSelectedCell) { firstSelectedCell.classList.remove('selected'); firstSelectedCell = null; }
+                isAnimating = false;
+                updateDailyProgress('use_shuffle', 1);
+            }
+
+            function startGame() {
+                createBoard();
+                isGameActive = true;
+                isAnimating = false;
+                firstSelectedCell = null;
+                refreshUI();
+            }
+
+            // --------------------------------------------------------------
+            // المتجر
+            // --------------------------------------------------------------
+            function renderShop() {
+                const acc = getCurrentAccount();
+                if (!acc) return;
+                const container = document.getElementById('shopItems');
+                container.innerHTML = '';
+                BOOSTERS.forEach(b => {
+                    const item = document.createElement('div');
+                    item.className = 'shop-item';
+                    item.innerHTML = `
+                        <div class="shop-item-icon">${b.emoji}</div>
+                        <div class="shop-item-name">${b.name}</div>
+                        <div class="shop-item-desc">${b.desc}</div>
+                        <div class="shop-item-price">💰 ${b.price}</div>
+                        <button class="shop-btn" data-id="${b.id}">شراء</button>
+                    `;
+                    container.appendChild(item);
+                });
+                document.querySelectorAll('.shop-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.dataset.id;
+                        const acc = getCurrentAccount();
+                        const booster = BOOSTERS.find(b => b.id === id);
+                        if (acc.coins >= booster.price) {
+                            acc.coins -= booster.price;
+                            acc.boosters[id] = (acc.boosters[id] || 0) + 1;
+                            updateAccount(acc);
+                            refreshUI();
+                            renderShop();
+                        } else alert('عملات غير كافية');
+                    });
+                });
+            }
+
+            // --------------------------------------------------------------
+            // أحداث الدخول والخروج
+            // --------------------------------------------------------------
+            authLoginBtn.addEventListener('click', () => {
+                const username = authUsername.value.trim();
+                const res = login(username);
+                if (res.error) authMessage.innerText = res.error;
+                else {
+                    currentUser = username;
+                    authScreen.style.display = 'none';
+                    mainApp.style.display = 'block';
+                    refreshUI();
+                    renderShop();
+                    renderDailyEvents(getCurrentAccount());
+                    renderRanksPage(getCurrentAccount());
+                    startGame();
+                }
+            });
+
+            authRegisterBtn.addEventListener('click', () => {
+                const username = authUsername.value.trim();
+                const res = register(username);
+                if (res.error) authMessage.innerText = res.error;
+                else {
+                    currentUser = username;
+                    authScreen.style.display = 'none';
+                    mainApp.style.display = 'block';
+                    refreshUI();
+                    renderShop();
+                    renderDailyEvents(getCurrentAccount());
+                    renderRanksPage(getCurrentAccount());
+                    startGame();
+                }
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                currentUser = null;
+                mainApp.style.display = 'none';
+                authScreen.style.display = 'flex';
+                authUsername.value = '';
+            });
+
+            // التنقل بين الصفحات
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                    btn.classList.add('active');
+                    const page = btn.dataset.page;
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+                    document.getElementById('page-' + page).classList.add('active-page');
+                    if (page === 'shop') renderShop();
+                    if (page === 'events') renderDailyEvents(getCurrentAccount());
+                    if (page === 'ranks') renderRanksPage(getCurrentAccount());
+                    if (page === 'game') startGame();
+                });
+            });
+
+            document.getElementById('gameGrid').addEventListener('click', (e) => {
+                const cell = e.target.closest('.cell');
+                if (cell) onCellClick(cell);
+            });
+
+            loadAccounts();
+            authScreen.style.display = 'flex';
+            mainApp.style.display = 'none';
+        })();
+    </script>
+</body>
+</html>
